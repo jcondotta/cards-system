@@ -1,0 +1,32 @@
+services:
+
+  localstack:
+    container_name: "cards-localstack-4.6.0"
+    image: localstack/localstack:4.6.0
+    ports:
+      - '127.0.0.1:4570:4566'
+    environment:
+      SERVICES: sqs
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1
+      LS_LOG: ${LS_LOG:-debug}
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:4566/_localstack/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cards_network
+    volumes:
+      - '/var/run/docker.sock:/var/run/docker.sock'
+      - ./localstack:/etc/localstack/init/ready.d
+      - cards_localstack_data:/var/lib/localstack
+
+volumes:
+  cards_localstack_data:
+    name: cards-localstack-data
+
+networks:
+  cards_network:
+    name: cards-network
