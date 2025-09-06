@@ -1,5 +1,25 @@
 services:
 
+  postgres:
+    image: postgres:16-alpine
+    container_name: cards-postgres-16-alpine
+    restart: on-failure
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: cards_db
+    volumes:
+      - cards_postgres_data:/var/lib/postgresql/data
+    networks:
+      - cards_network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U admin -d cards_db || exit 1" ]
+      interval: 10s
+      retries: 5
+      start_period: 10s
+
   localstack:
     container_name: "cards-localstack-4.6.0"
     image: localstack/localstack:4.6.0
@@ -23,9 +43,30 @@ services:
       - ./localstack:/etc/localstack/init/ready.d
       - cards_localstack_data:/var/lib/localstack
 
+  redis:
+    image: redis:7.4
+    container_name: cards-redis-7.4
+    restart: on-failure
+    ports:
+      - "6381:6379"
+    volumes:
+      - cards_redis:/data
+    networks:
+      - cards_network
+    healthcheck:
+      test: [ "CMD-SHELL", "redis-cli ping || exit 1" ]
+      interval: 10s
+      retries: 5
+      start_period: 10s
+      timeout: 5s
+
 volumes:
   cards_localstack_data:
     name: cards-localstack-data
+  cards_redis:
+    name: cards-redis-data
+  cards_postgres_data:
+    name: cards-postgres-data
 
 networks:
   cards_network:

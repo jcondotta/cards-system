@@ -1,0 +1,27 @@
+server:
+  port: 8095
+
+spring:
+  application:
+    name: cards-processing-service
+
+  datasource:
+    url: ${DATASOURCE_URL}
+    username: ${DATASOURCE_USERNAME}
+    password: ${DATASOURCE_PASSWORD}
+    driver-class-name: ${DATASOURCE_DRIVER_CLASS_NAME:org.postgresql.Driver}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+
+cloud:
+  aws:
+    region:
+      static: us-east-1
+    sqs:
+      queues:
+        card-requested:
+          queue-name: ${CARD_REQUESTED_SQS_QUEUE_NAME}
+        card-requested-dlq:
+          queue-name: ${CARD_REQUESTED_SQS_DLQ_QUEUE_NAME}

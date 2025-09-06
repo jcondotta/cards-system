@@ -1,0 +1,38 @@
+server:
+  port: 8094
+
+spring:
+  application:
+    name: card-request-service
+  cache:
+    type: redis
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
+
+cloud:
+  aws:
+    region:
+      static: ${AWS_DEFAULT_REGION}
+    sqs:
+      queues:
+        card-requested:
+          queue-name: ${CARD_REQUESTED_SQS_QUEUE_NAME}
+
+api:
+  v1:
+    cards:
+      root-path: '/api/v1/cards'
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: prometheus, health
+  metrics:
+    distribution:
+      percentiles-histogram:
+        request.internal.transfer.time: true
+
+

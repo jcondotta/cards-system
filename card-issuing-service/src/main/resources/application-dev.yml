@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5434/cards_db
+    username: admin
+    password: password
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+
+cloud:
+  aws:
+    region:
+      static: us-east-1
+    credentials:
+      access-key-id: test
+      secret-key: test
+    sqs:
+      endpoint: http://localhost:4570
+      queues:
+        card-requested:
+          queue-name: 'card-requested.fifo'
+        card-requested-dlq:
+          queue-name: 'card-requested-dlq.fifo'

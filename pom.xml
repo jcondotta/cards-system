@@ -17,9 +17,11 @@
 	<name>cards-system</name>
 
 	<modules>
-		<module>cards-domain</module>
-		<module>cards-application</module>
-		<module>cards-request-service</module>
+		<module>card-domain-service</module>
+		<module>card-application-service</module>
+		<module>card-request-service</module>
+		<module>card-issuing-service</module>
+		<module>card-lifecycle-service</module>
 	</modules>
 
 	<properties>
@@ -28,10 +30,13 @@
 
 		<lombok.version>1.18.38</lombok.version>
 		<mapstruct.version>1.6.3</mapstruct.version>
+		<postgresql.version>42.7.5</postgresql.version>
 		<commons-codec.version>1.19.0</commons-codec.version>
 		<software.amazon.awssdk.version>2.32.12</software.amazon.awssdk.version>
 		<spring-cloud-aws.version>3.4.0</spring-cloud-aws.version>
 		<spring-cloud-dependencies.version>2024.0.1</spring-cloud-dependencies.version>
+		<redisson-spring-boot-starter.version>3.50.0</redisson-spring-boot-starter.version>
+		<micrometer-registry-prometheus.version>1.15.2</micrometer-registry-prometheus.version>
 
 		<maven-surefire-plugin.version>3.5.2</maven-surefire-plugin.version>
 		<maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
@@ -41,13 +46,13 @@
 		<dependencies>
 			<dependency>
 				<groupId>com.jcondotta</groupId>
-				<artifactId>cards-domain</artifactId>
+				<artifactId>card-domain-service</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 
 			<dependency>
 				<groupId>com.jcondotta</groupId>
-				<artifactId>cards-application</artifactId>
+				<artifactId>card-application-service</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 
@@ -73,6 +78,24 @@
 				<version>${spring-cloud-aws.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
+			</dependency>
+
+			<dependency>
+				<groupId>org.redisson</groupId>
+				<artifactId>redisson-spring-boot-starter</artifactId>
+				<version>${redisson-spring-boot-starter.version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>org.postgresql</groupId>
+				<artifactId>postgresql</artifactId>
+				<version>${postgresql.version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>io.micrometer</groupId>
+				<artifactId>micrometer-registry-prometheus</artifactId>
+				<version>${micrometer-registry-prometheus.version}</version>
 			</dependency>
 
 			<dependency>
