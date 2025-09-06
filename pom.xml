@@ -21,7 +21,6 @@
 		<module>card-application-service</module>
 		<module>card-request-service</module>
 		<module>card-issuing-service</module>
-		<module>card-lifecycle-service</module>
 	</modules>
 
 	<properties>

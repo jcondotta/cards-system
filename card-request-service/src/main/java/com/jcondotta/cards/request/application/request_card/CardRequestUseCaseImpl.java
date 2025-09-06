@@ -7,6 +7,7 @@ import com.jcondotta.cards.application.ports.output.messaging.CardRequestedEvent
 import com.jcondotta.cards.application.usecase.request_card.CardRequestUseCase;
 import com.jcondotta.cards.application.usecase.request_card.mapper.CardRequestCommandMapper;
 import com.jcondotta.cards.application.usecase.request_card.model.CardRequestCommand;
+import com.jcondotta.cards.application.usecase.shared.exceptions.IdempotencyKeyConflictException;
 import com.jcondotta.cards.application.usecase.shared.model.IdempotencyKey;
 import com.jcondotta.cards.application.usecase.shared.model.IdempotencyRecord;
 import com.jcondotta.cards.request.interfaces.cache.IdempotencyCacheKey;
@@ -33,28 +34,28 @@ public class CardRequestUseCaseImpl implements CardRequestUseCase {
     public void execute(CardRequestCommand command, IdempotencyKey idempotencyKey) {
         log.info("Executing request card use case with idempotency key: {}", idempotencyKey.value());
 
-//        var idempotencyCacheKey = IdempotencyCacheKey.of(idempotencyKey);
+        var idempotencyCacheKey = IdempotencyCacheKey.of(idempotencyKey);
 
-//        cacheStore.getIfPresent(idempotencyCacheKey)
-//            .ifPresentOrElse(cacheKey -> {
-//                var requestCardCommandHash = requestCardCommandHash(command);
-//                if(!cacheKey.requestHash().equals(requestCardCommandHash)){
-//                    log.warn("Idempotency key reuse with different payload. Skipping transfer request.");
-//                    throw new IdempotencyKeyConflictException(idempotencyKey);
-//                }
-//                else{
-//                    log.info("Idempotency key '{}' already processed, skipping transfer request.", idempotencyKey.value());
-//                }
-//            }, () -> {
+        cacheStore.getIfPresent(idempotencyCacheKey)
+            .ifPresentOrElse(cacheKey -> {
+                var requestCardCommandHash = requestCardCommandHash(command);
+                if(!cacheKey.requestHash().equals(requestCardCommandHash)){
+                    log.warn("Idempotency key reuse with different payload. Skipping transfer request.");
+                    throw new IdempotencyKeyConflictException(idempotencyKey);
+                }
+                else{
+                    log.info("Idempotency key '{}' already processed, skipping transfer request.", idempotencyKey.value());
+                }
+            }, () -> {
                 var cardRequestedEvent = commandMapper.toEvent(command, idempotencyKey, clock);
                 messageProducer.send(cardRequestedEvent);
 
-//                cacheStore.put(idempotencyCacheKey, new IdempotencyRecord(
-//                    idempotencyCacheKey,
-//                    requestCardCommandHash(command),
-//                    clock.instant()
-//                ));
-//            });
+                cacheStore.put(idempotencyCacheKey, new IdempotencyRecord(
+                    idempotencyCacheKey,
+                    requestCardCommandHash(command),
+                    clock.instant()
+                ));
+            });
     }
 
     private String requestCardCommandHash(CardRequestCommand command){

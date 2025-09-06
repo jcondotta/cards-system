@@ -20,9 +20,9 @@ import org.mapstruct.Mapping;
 )
 public interface CardRequestRestMapper {
 
-    @Mapping(target = "bankAccountId", expression = "java(BankAccountId.of(request.getBankAccountId()))")
-    @Mapping(target = "accountHolderId", expression = "java(AccountHolderId.of(request.getAccountHolderId()))")
-    @Mapping(target = "nameOnCard", expression = "java(NameOnCard.of(request.getNameOnCard()))")
-    @Mapping(target = "currency", expression = "java(Currency.valueOf(request.getCurrency()))")
+    @Mapping(target = "bankAccountId", expression = "java(BankAccountId.of(request.bankAccountId()))")
+    @Mapping(target = "accountHolderId", expression = "java(AccountHolderId.of(request.accountHolderId()))")
+    @Mapping(target = "nameOnCard", expression = "java(NameOnCard.of(request.nameOnCard()))")
+    @Mapping(target = "currency", expression = "java(Currency.valueOf(request.currency()))")
     CardRequestCommand toCommand(CardRestRequest request);
 }
